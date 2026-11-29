@@ -3,6 +3,9 @@
 ## 1. NOMBRE DE PROYECTO
 **QhatuDigital Cusco** — Plataforma Web y Móvil Multi-Mercado con Consolidación de Pedidos y Despacho Inteligente.
 
+> **Rama `aws-academico`:** demostración académica con Amazon EC2 + Amazon S3 (AWS Academy).
+> No se fusiona con `main`. Guía: [docs/aws-demo.md](docs/aws-demo.md) · `./deploy-aws.sh up`
+
 ---
 
 ## 2. INTEGRANTES DEL GRUPO

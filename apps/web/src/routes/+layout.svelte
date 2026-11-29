@@ -22,11 +22,14 @@
 				<span class="text-lg">Qhatu<span class="text-primary-600-400">Digital</span></span>
 			</a>
 			<nav class="flex items-center gap-2">
+			{#if auth.isAdmin}
+				<a href={resolve('/admin/aws')} class="btn btn-sm preset-tonal-tertiary">AWS</a>
+			{/if}
 			{#if auth.isLoggedIn}
 				<a href={resolve('/pedidos')} class="btn btn-sm preset-tonal">Mis pedidos</a>
 				<button
 					type="button"
-					class="btn btn-sm hidden preset-tonal sm:inline-flex"
+					class="btn btn-sm preset-tonal"
 					title="Cerrar sesión de {auth.displayName}"
 					onclick={() => auth.logout()}
 				>

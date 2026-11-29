@@ -15,6 +15,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 	"github.com/spf13/cobra"
 
+	"github.com/76054175-cmd/CloudMercadoCusco/backend/core/awsdemo"
 	"github.com/76054175-cmd/CloudMercadoCusco/backend/core/hooks"
 	_ "github.com/76054175-cmd/CloudMercadoCusco/backend/core/migrations"
 	"github.com/76054175-cmd/CloudMercadoCusco/backend/core/qhatu"
@@ -42,6 +43,7 @@ func main() {
 
 	hooks.Register(app)
 	qhatu.Register(app)
+	awsdemo.Register(app) // rama aws-academico: S3 + login de demostración
 	registerSeed(app, isDev)
 	registerStatic(app)
 

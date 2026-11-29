@@ -46,6 +46,30 @@ class Auth {
 		await pb.collection('users').authWithPassword(email, password);
 	}
 
+	/** Login sin contraseña para usuarios de demostración (QHATU_DEMO_LOGIN=true en el servidor). */
+	async loginDemo(email: string) {
+		const res = await pb.send<{ token: string; record: AuthRecord }>('/api/qhatu/demo/login', {
+			method: 'POST',
+			body: { email }
+		});
+		pb.authStore.save(res.token, res.record);
+	}
+
+	/** Usuarios de demostración que ofrece el servidor (lista vacía si está desactivado). */
+	async demoUsers(): Promise<{ email: string; label: string }[]> {
+		try {
+			const cfg = await pb.send<{ demo_login: boolean; demo_users: { email: string; label: string }[] }>(
+				'/api/qhatu/config',
+				{ method: 'GET' }
+			);
+			return cfg.demo_login ? cfg.demo_users : [];
+		} catch {
+			return [];
+		}
+	}
+
+	isAdmin = $derived(this.record?.role === 'admin');
+
 	async googleAvailable(): Promise<boolean> {
 		try {
 			const methods = await pb.collection('users').listAuthMethods();

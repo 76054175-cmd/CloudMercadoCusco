@@ -23,3 +23,7 @@ apps/web/build/
 # Sistema / editor
 .DS_Store
 Thumbs.db
+
+# Rama aws-academico: secretos y temporales de deploy-aws.sh
+deploy/aws/.env.aws
+deploy/aws/.work/

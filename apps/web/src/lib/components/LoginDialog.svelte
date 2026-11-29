@@ -12,20 +12,15 @@
 	let busy = $state(false);
 	let error = $state('');
 	let googleOk = $state<boolean | null>(null);
-
-	// Solo en `pnpm dev`: login rápido con los usuarios de prueba de data/seed/users.dev.json.
-	const DEV = import.meta.env.DEV;
-	const DEV_PASSWORD = import.meta.env.VITE_DEV_PASSWORD ?? '';
-	const devUsers = [
-		{ email: 'cliente1@qhatu.test', label: 'Cliente con SMS verificado' },
-		{ email: 'cliente2@qhatu.test', label: 'Cliente sin SMS (pide código)' }
-	];
+	// Usuarios de demostración: los ofrece el servidor solo si QHATU_DEMO_LOGIN=true.
+	let demoUsers = $state<{ email: string; label: string }[]>([]);
 
 	$effect(() => {
 		if (open && !dialog.open) {
 			error = '';
 			dialog.showModal();
 			if (googleOk === null) auth.googleAvailable().then((ok) => (googleOk = ok));
+			auth.demoUsers().then((u) => (demoUsers = u));
 		} else if (!open && dialog.open) {
 			dialog.close();
 		}
@@ -74,22 +69,19 @@
 			</p>
 		{/if}
 
-		{#if DEV}
+		{#if demoUsers.length > 0}
 			<div class="space-y-2 rounded-base border border-dashed border-warning-500 p-3">
-				<p class="text-xs font-semibold text-warning-700-300">Solo desarrollo · usuarios de prueba</p>
-				{#each devUsers as u (u.email)}
+				<p class="text-xs font-semibold text-warning-700-300">Demostración · usuarios de prueba</p>
+				{#each demoUsers as u (u.email)}
 					<button
 						type="button"
 						class="btn btn-sm w-full preset-tonal"
-						disabled={busy || !DEV_PASSWORD}
-						onclick={() => run(() => auth.loginWithPassword(u.email, DEV_PASSWORD))}
+						disabled={busy}
+						onclick={() => run(() => auth.loginDemo(u.email))}
 					>
 						{u.label}
 					</button>
 				{/each}
-				{#if !DEV_PASSWORD}
-					<p class="text-xs opacity-70">Define SEED_DEV_PASSWORD en .env y reinicia la web.</p>
-				{/if}
 			</div>
 		{/if}
 

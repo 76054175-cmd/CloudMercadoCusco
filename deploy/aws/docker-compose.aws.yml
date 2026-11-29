@@ -1,0 +1,59 @@
+# Rama aws-academico: stack que corre en el EC2 (no se usa en local).
+# Las imágenes llegan precompiladas desde S3 (deploy-aws.sh); el EC2 no clona el repo.
+#
+#   release.env  -> secretos, dominio y bucket (lo genera deploy-aws.sh en tu PC)
+#   runtime.env  -> datos de la instancia leídos del IMDS al arrancar (boot.sh)
+#
+# PocketBase obtiene solo el certificado TLS de Let's Encrypt para <ip>.sslip.io
+# (autocert, sin proxy). Se guarda en pb_data/.autocert_cache.
+name: qhatu
+
+x-service: &service
+  env_file: [release.env, runtime.env]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  core:
+    <<: *service
+    image: qhatu/core:${QHATU_IMAGE_TAG}
+    command: serve ${QHATU_SERVE_ARGS}
+    environment:
+      # APP_ENV=dev: carga usuarios de prueba, código OTP visible y compra fuera de horario.
+      # Es una demostración académica con datos ficticios, no un despliegue real.
+      APP_ENV: dev
+      SEED_ON_START: "true"
+      QHATU_DEV_IGNORE_HOURS: "true"
+      QHATU_DEMO_LOGIN: "true"
+      QHATU_INTERNAL_HTTP: 0.0.0.0:8091
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - pb-data:/app/pb_data
+    depends_on: [ms-auth-trust, ms-payments-qr, ms-logistics-dispatch, ms-ratings-aggregator]
+
+  ms-auth-trust:
+    <<: *service
+    image: qhatu/ms-auth-trust:${QHATU_IMAGE_TAG}
+    environment: { ADDR: ":3001", APP_ENV: dev }
+
+  ms-payments-qr:
+    <<: *service
+    image: qhatu/ms-payments-qr:${QHATU_IMAGE_TAG}
+    environment: { ADDR: ":3002", APP_ENV: dev }
+
+  ms-logistics-dispatch:
+    <<: *service
+    image: qhatu/ms-logistics-dispatch:${QHATU_IMAGE_TAG}
+    environment: { ADDR: ":3003", APP_ENV: dev }
+
+  ms-ratings-aggregator:
+    <<: *service
+    image: qhatu/ms-ratings-aggregator:${QHATU_IMAGE_TAG}
+    environment: { ADDR: ":3004", APP_ENV: dev }
+
+volumes:
+  pb-data:
