@@ -21,6 +21,8 @@ services:
     environment:
       APP_ENV: dev
       SEED_ON_START: "true"
+      # Solo dev: permite probar el checkout fuera del horario de los mercados.
+      QHATU_DEV_IGNORE_HOURS: "true"
       QHATU_SEED_DIR: /app/data/seed
     ports:
       - "8090:8090"
@@ -48,6 +50,8 @@ services:
       CI: "true"                                  # pnpm sin preguntas interactivas
       npm_config_store_dir: /app/.pnpm-store      # caché de paquetes persistente (ignorada por git)
       PB_PROXY_TARGET: http://core:8090
+      # Solo dev: contraseña de los usuarios de prueba para el login rápido.
+      VITE_DEV_PASSWORD: ${SEED_DEV_PASSWORD:-}
     ports:
       - "5173:5173"
     volumes:

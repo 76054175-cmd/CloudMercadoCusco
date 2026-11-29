@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { auth } from '#lib/auth.svelte.js';
+	import LoginDialog from '#lib/components/LoginDialog.svelte';
 	import { cart, isAvailable, money } from '#lib/cart.svelte.js';
 	import QtyStepper from '#lib/components/QtyStepper.svelte';
 	import { UNIT_TYPES, formatPEN } from '#lib/constants.js';
@@ -27,6 +30,14 @@
 	});
 
 	const marketsBelowMin = $derived(cart.byMarket.filter((m) => m.subtotal < minOrder));
+	const payable = $derived(cart.byMarket.filter((m) => m.subtotal >= minOrder));
+	let loginOpen = $state(false);
+
+	// Lazy auth: solo se pide iniciar sesión al pagar; el carrito vive en localStorage.
+	function goToCheckout() {
+		if (auth.isLoggedIn) goto(resolve('/checkout'));
+		else loginOpen = true;
+	}
 </script>
 
 <svelte:head>
@@ -154,14 +165,6 @@
 						>
 							+ Agregar más de {m.marketName}
 						</a>
-						<button
-							type="button"
-							class="btn preset-filled-primary-500"
-							disabled
-							title="El pago se habilita en la siguiente versión"
-						>
-							Pagar {m.marketName} (pronto)
-						</button>
 					</div>
 				</footer>
 			</article>
@@ -180,9 +183,26 @@
 			{#if marketsBelowMin.length > 0}
 				<p class="mt-1 text-sm opacity-70">
 					{marketsBelowMin.length === 1 ? 'Un mercado no llega' : `${marketsBelowMin.length} mercados no llegan`}
-					al mínimo de {formatPEN(minOrder)}.
+					al mínimo de {formatPEN(minOrder)}{payable.length > 0 ? ': podrás pagar los demás y dejarlo para después' : ''}.
 				</p>
 			{/if}
+			<button
+				type="button"
+				class="btn mt-4 w-full preset-filled-primary-500"
+				disabled={payable.length === 0 || status === 'checking'}
+				onclick={goToCheckout}
+			>
+				Ir a pagar
+			</button>
 		</div>
 	{/if}
 </section>
+
+<LoginDialog
+	open={loginOpen}
+	onclose={() => (loginOpen = false)}
+	onsuccess={() => {
+		loginOpen = false;
+		goto(resolve('/checkout'));
+	}}
+/>

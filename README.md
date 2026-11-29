@@ -64,6 +64,10 @@ make dev
 
 La primera ejecución carga automáticamente los mercados, puestos, productos y usuarios de prueba desde `data/seed/`. Credenciales de desarrollo en `.env` (se crea desde `.env.example`). `make help` lista todos los comandos.
 
+**Probar una compra (desarrollo):** agrega productos, pulsa *Ir a pagar* y usa el login rápido de prueba:
+*Cliente con SMS verificado* (`cliente1`) o *Cliente sin SMS* (`cliente2`, te pedirá el código; en desarrollo se muestra en pantalla y es `OTP_FIXED_CODE`).
+El pago con Yape/Plin es un simulador con botones **Aprobar** / **Rechazar**. En desarrollo se ignora el horario de los mercados (`QHATU_DEV_IGNORE_HOURS`).
+
 **Producción:** `make build` genera una imagen Docker de ~43 MB con un único binario Go que sirve la web y la API.
 
 ## 7. ESTRUCTURA DEL REPOSITORIO
@@ -81,6 +85,6 @@ Todos los integrantes pueden subir **imágenes y datos** (mercados, puestos, pro
 - [x] **Fase 1:** cimientos, esquema PocketBase, datos de prueba y selector de mercados tipo burbuja.
 - [x] **Fase 2:** catálogo con filtros y buscador, comparación entre puestos y carrito multi-mercado.
 - [x] `make seed-export`: lo cargado en el panel `/_/` se pasa a `data/seed/` para subirlo al repo.
-- [ ] Fase 3: login con Google, antifraude y checkout con QR.
+- [x] **Fase 3:** login con Google (y login de prueba en desarrollo), antifraude de pago en mercado con SMS, checkout por mercado, pago simulado y comprobante con QR.
 - [ ] Fase 4: módulo de vendedor, acopio en puerta y administración.
 - [ ] Fase 5: calificaciones.

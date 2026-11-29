@@ -2,6 +2,7 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
+	import { auth } from '#lib/auth.svelte.js';
 	import { cart } from '#lib/cart.svelte.js';
 	import { formatPEN } from '#lib/constants.js';
 	import type { LayoutProps } from './$types';
@@ -20,6 +21,18 @@
 				<span class="text-2xl" aria-hidden="true">🧺</span>
 				<span class="text-lg">Qhatu<span class="text-primary-600-400">Digital</span></span>
 			</a>
+			<nav class="flex items-center gap-2">
+			{#if auth.isLoggedIn}
+				<a href={resolve('/pedidos')} class="btn btn-sm preset-tonal">Mis pedidos</a>
+				<button
+					type="button"
+					class="btn btn-sm hidden preset-tonal sm:inline-flex"
+					title="Cerrar sesión de {auth.displayName}"
+					onclick={() => auth.logout()}
+				>
+					Salir
+				</button>
+			{/if}
 			<a
 				href={resolve('/carrito')}
 				class="btn btn-sm preset-tonal-primary"
@@ -33,6 +46,7 @@
 					<span>Carrito</span>
 				{/if}
 			</a>
+			</nav>
 		</div>
 	</header>
 

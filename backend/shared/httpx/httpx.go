@@ -27,6 +27,15 @@ func JSON(w http.ResponseWriter, status int, v any) {
 	}
 }
 
+// Decode lee el cuerpo JSON de r en v (máx. 1 MB). Si falla responde 400 y devuelve false.
+func Decode(w http.ResponseWriter, r *http.Request, v any) bool {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(v); err != nil {
+		JSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_json", "message": err.Error()})
+		return false
+	}
+	return true
+}
+
 // Health registra GET /health en mux.
 func Health(mux *http.ServeMux, service string) {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {

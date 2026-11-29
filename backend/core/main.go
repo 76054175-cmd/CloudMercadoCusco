@@ -17,6 +17,7 @@ import (
 
 	"github.com/76054175-cmd/CloudMercadoCusco/backend/core/hooks"
 	_ "github.com/76054175-cmd/CloudMercadoCusco/backend/core/migrations"
+	"github.com/76054175-cmd/CloudMercadoCusco/backend/core/qhatu"
 	"github.com/76054175-cmd/CloudMercadoCusco/backend/core/seed"
 	"github.com/76054175-cmd/CloudMercadoCusco/backend/core/web"
 )
@@ -40,6 +41,7 @@ func main() {
 	})
 
 	hooks.Register(app)
+	qhatu.Register(app)
 	registerSeed(app, isDev)
 	registerStatic(app)
 
@@ -60,7 +62,7 @@ func seedOptions(isDev bool) seed.Options {
 func registerSeed(app *pocketbase.PocketBase, isDev bool) {
 	var update, dryRun bool
 	cmd := &cobra.Command{
-		Use:   "seed",
+		Use:          "seed",
 		Short:        "Importa data/seed (mercados, puestos, productos e imágenes)",
 		SilenceUsage: true,
 		RunE: func(_ *cobra.Command, _ []string) error {
