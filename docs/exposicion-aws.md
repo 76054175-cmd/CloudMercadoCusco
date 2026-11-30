@@ -192,19 +192,8 @@ flowchart LR
 
 ## CONSIGNA 4. Demostración y resultados
 
-### Guion de la demostración
 
-| # | Acción | Qué se demuestra |
-|---|---|---|
-| 1 | Consola AWS → **EC2**: instancia `qhatu-demo` en ejecución, su IP elástica, el rol `LabInstanceProfile` y el grupo de seguridad con solo 80 y 443 | El servidor existe y está protegido |
-| 2 | Abrir `https://34-202-187-97.sslip.io` en el navegador o el celular y mostrar el **candado** | La app está alojada en EC2 con HTTPS válido |
-| 3 | Comprar como **«Cliente con SMS verificado»**: mercado → carrito → *Ir a pagar* → billetera → **Aprobar** | Todo el sistema funciona en la nube: core, microservicios y webhook de pago |
-| 4 | Ver el **comprobante con QR** y el código corto (`VIN-001`) | Flujo completo de punta a punta |
-| 5 | Salir y entrar como **«Administrador (panel AWS)»** → enlace **AWS** (`/admin/aws`) | La app muestra datos reales de su instancia EC2 y de su bucket S3 |
-| 6 | Pulsar **«Respaldar base de datos ahora»** | Aparece `backups/qhatu_<fecha>.zip` en S3 |
-| 7 | En `/_/`, entrar como superusuario, editar un producto y **subir una foto**. Luego actualizar `/admin/aws` | La foto aparece en `images/products/<id>/` |
-| 8 | Consola AWS → **S3** → bucket `qhatu-demo-…` | Se ven los mismos objetos: `images/`, `backups/` y `releases/` |
-| 9 | *(Opcional)* Hacer un cambio y ejecutar `./deploy-aws.sh update` | La versión nueva aparece en `releases/` y en el campo «Versión» del panel |
+
 
 ### Resultados obtenidos
 
